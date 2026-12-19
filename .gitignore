@@ -11,3 +11,6 @@ devenv.local.yaml
 
 # Private design notes (design-exam skill)
 designs/
+
+# Container secrets
+.env

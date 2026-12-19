@@ -1,0 +1,17 @@
+.agents/*
+.claude/*
+.github/*
+.envrc
+.gitignore
+*.md
+devenv.*
+LICENSE
+renovate.json5
+patches/*
+assets/compose.yaml
+assets/.env.example
+
+# Local only
+**/.env
+.devenv*
+.direnv

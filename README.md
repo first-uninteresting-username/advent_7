@@ -41,6 +41,18 @@ devenv shell
 
 <!-- Add the exact commands to build/run, required env vars (with example values), and any system dependencies. -->
 
+### With a container
+
+The `main` branch is built into `ghcr.io/first-uninteresting-username/<repo>` on every push.
+
+```bash
+cd assets
+cp .env.example .env  # then fill in the values
+podman compose up -d
+```
+
+To build the image yourself: `podman build -f assets/Containerfile -t <repo> .`
+
 ## Built with
 
 <!-- Languages, frameworks, libraries, tools. -->
@@ -63,4 +75,4 @@ devenv shell
 
 ## License
 
-This project is licensed under the [GNU GPL v3.0](LICENSE).
+This project is licensed under the [GNU AGPL v3.0](LICENSE).

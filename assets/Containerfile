@@ -1,0 +1,26 @@
+# Build context is the repository root:
+#   podman build -f assets/Containerfile -t <repo> .
+# Pin base images by digest (image:tag@sha256:...); Renovate keeps them current.
+
+# --- Build stage: install dependencies and build the project ---
+FROM <build-image>:<tag> AS builder
+
+WORKDIR /build
+
+# Copy dependency manifests first so this layer is cached between builds.
+# COPY <manifests> ./
+# RUN <install dependencies>
+
+COPY . .
+# RUN <build command>
+
+# --- Runtime stage: only what the app needs to run ---
+FROM <runtime-image>:<tag>
+
+WORKDIR /app
+
+# COPY --from=builder /build/<output> .
+
+# Run as an unprivileged user.
+# USER <user>
+CMD ["<command>"]
