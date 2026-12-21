@@ -5,6 +5,7 @@ import { DraftView } from "./components/DraftView.tsx";
 import { startImageDraft, startTextDraft } from "./draft.ts";
 import { ItemView } from "./components/ItemView.tsx";
 import { items, loadItems } from "./items.ts";
+import { loadUser } from "./user.ts";
 
 const sidebarActions: SidebarAction[] = [
   { label: "Text", shortcut: "T", run: startTextDraft },
@@ -29,3 +30,4 @@ const root = document.getElementById("app");
 if (!root) throw new Error();
 render(<App />, root);
 loadItems();
+loadUser();

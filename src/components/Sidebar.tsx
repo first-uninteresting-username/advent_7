@@ -1,5 +1,6 @@
 import { useEffect } from "preact/hooks";
 import { SidebarButton } from "./SidebarButton.tsx";
+import { user } from "../user.ts";
 
 export type SidebarAction = {
   label: string;
@@ -34,6 +35,20 @@ export function Sidebar({ actions }: { actions: SidebarAction[] }) {
             onClick={action.run}
           />
         ))}
+      </div>
+      <div class="text-lg p-4">
+        {user.value ? (
+          <>
+            {user.value.nickname ?? user.value.name ?? user.value.sub}{" "}
+            <a class="underline" href="/auth/logout">
+              Log out
+            </a>
+          </>
+        ) : (
+          <a class="underline" href="/auth/login">
+            Log in with Hack Club
+          </a>
+        )}
       </div>
       <ul class="text-lg p-4">
         <li>Enter or left click: place</li>

@@ -3,10 +3,15 @@ import { DATA_DIR } from "./env";
 import sharp from "sharp";
 import { ValidatePath, type ItemResponse, type Load } from "./types";
 import { readdir } from "node:fs/promises";
+import { callback, getUser, login, logout, me } from "./auth";
 
 Bun.serve({
   routes: {
     "/": index,
+    "/auth/login": login,
+    "/auth/callback": callback,
+    "/auth/me": me,
+    "/auth/logout": logout,
     "/public/*": async (req) => {
       const pathname = new URL(req.url).pathname;
       if (ValidatePath(pathname) === null) {
@@ -20,6 +25,9 @@ Bun.serve({
     },
     "/v1/item": {
       POST: async (req) => {
+        if (!getUser(req)) {
+          return Response.json({ error: "Not logged in" }, { status: 401 });
+        }
         const form = await req.formData();
         const path = form.get("path") as string;
         const item = ValidatePath(path);

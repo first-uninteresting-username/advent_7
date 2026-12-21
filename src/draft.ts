@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import { screenToWorld } from "./camera";
 import { items } from "./items";
 import type { ItemResponse } from "./types";
+import { user } from "./user";
 
 type DraftBase = { x: number; y: number };
 type ImageDraft = DraftBase & {
@@ -52,11 +53,19 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") draft.value = null;
 });
 
+function requireLogin() {
+  if (user.value) return true;
+  location.href = "/auth/login";
+  return false;
+}
+
 export function startTextDraft() {
+  if (!requireLogin()) return;
   draft.value = { type: "text", text: "", x: 0, y: 0 };
 }
 
 export function startImageDraft() {
+  if (!requireLogin()) return;
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";
