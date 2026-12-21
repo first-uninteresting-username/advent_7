@@ -44,4 +44,11 @@
     };
   };
   languages.typescript.enable = true;
+
+  scripts = {
+    run-dev.exec = ''
+      export AD_7_PORT=3124
+      ${config.languages.javascript.bun.package}/bin/bun --hot src/server.ts
+    '';
+  };
 }
