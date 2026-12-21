@@ -1,7 +1,9 @@
 import { signal } from "@preact/signals";
 import { screenToWorld } from "./camera";
+import { items } from "./items";
+import type { ItemResponse } from "./types";
 
-type DraftBase = { x: number; y: number; pinned: boolean };
+type DraftBase = { x: number; y: number };
 type ImageDraft = DraftBase & {
   type: "image";
   content: File;
@@ -41,6 +43,8 @@ export async function publishDraft(
 
   const res = await fetch("/v1/item", { method: "POST", body: form });
   if (!res.ok) throw new Error(`Publishing failed: ${res.status}`);
+  const item: ItemResponse = await res.json();
+  items.value = [...items.value, item];
   draft.value = null;
 }
 
@@ -49,5 +53,23 @@ window.addEventListener("keydown", (e) => {
 });
 
 export function startTextDraft() {
-  draft.value = { type: "text", text: "", x: 0, y: 0, pinned: false };
+  draft.value = { type: "text", text: "", x: 0, y: 0 };
+}
+
+export function startImageDraft() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    draft.value = {
+      type: "image",
+      content: file,
+      previewUrl: URL.createObjectURL(file),
+      x: 0,
+      y: 0,
+    };
+  });
+  input.click();
 }

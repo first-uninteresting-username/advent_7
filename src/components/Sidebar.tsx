@@ -35,6 +35,10 @@ export function Sidebar({ actions }: { actions: SidebarAction[] }) {
           />
         ))}
       </div>
+      <ul class="text-lg p-4">
+        <li>Enter or left click: place</li>
+        <li>Esc: cancel</li>
+      </ul>
     </aside>
   );
 }

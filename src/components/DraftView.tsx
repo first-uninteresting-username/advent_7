@@ -24,15 +24,29 @@ export function DraftView() {
         element.offsetHeight,
       );
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.shiftKey) return;
+      const element = contentRef.current;
+      if (!draft.value || !element) return;
+      e.preventDefault();
+      publishDraft(
+        mouse.value.x,
+        mouse.value.y,
+        element.offsetWidth,
+        element.offsetHeight,
+      );
+    };
     window.addEventListener("pointerdown", onPointerDown);
-    return () => window.removeEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   if (!current) return null;
 
-  const position = current.pinned
-    ? current
-    : screenToWorld(mouse.value.x, mouse.value.y);
+  const position = screenToWorld(mouse.value.x, mouse.value.y);
 
   return (
     <CanvasItem x={position.x} y={position.y}>
@@ -42,7 +56,7 @@ export function DraftView() {
             textareaRef.current = el;
             contentRef.current = el;
           }}
-          class="field-sizing-content"
+          class="field-sizing-content min-h-[3lh] min-w-[20ch] text-xl font-semibold"
           value={current.text}
           placeholder="..."
           onInput={(e) => {
