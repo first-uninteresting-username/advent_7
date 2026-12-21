@@ -5,7 +5,7 @@ import { ValidatePath, type ItemResponse, type Load } from "./types";
 import { readdir } from "node:fs/promises";
 import { callback, getUser, login, logout, me } from "./auth";
 
-Bun.serve({
+const server = Bun.serve({
   routes: {
     "/": index,
     "/auth/login": login,
@@ -89,7 +89,15 @@ Bun.serve({
       },
     },
   },
-  development: { hmr: true, console: true },
+  development:
+    process.env.NODE_ENV === "production"
+      ? false
+      : { hmr: true, console: true },
   fetch: () => new Response("Not found", { status: 404 }),
   port: process.env.AD_7_PORT ?? 3124,
+});
+
+process.on("SIGTERM", async () => {
+  await server.stop();
+  process.exit(0);
 });

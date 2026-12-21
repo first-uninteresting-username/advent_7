@@ -1,5 +1,15 @@
 services:
   app:
-    image: ghcr.io/first-uninteresting-username/<repo>:latest
+    image: ghcr.io/first-uninteresting-username/advent_7:latest
     env_file: .env
+    environment:
+      AD_7_PORT: "3124"
+      AD_7_PUBLIC_DIR: /data
+    ports:
+      - "3124:3124"
+    volumes:
+      - data:/data
     restart: unless-stopped
+
+volumes:
+  data:

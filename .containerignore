@@ -15,3 +15,6 @@ assets/.env.example
 **/.env
 .devenv*
 .direnv
+
+node_modules
+public

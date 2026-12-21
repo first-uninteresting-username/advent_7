@@ -1,26 +1,25 @@
-# Build context is the repository root:
-#   podman build -f assets/Containerfile -t <repo> .
-# Pin base images by digest (image:tag@sha256:...); Renovate keeps them current.
-
-# --- Build stage: install dependencies and build the project ---
-FROM <build-image>:<tag> AS builder
+FROM docker.io/oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS builder
 
 WORKDIR /build
 
-# Copy dependency manifests first so this layer is cached between builds.
-# COPY <manifests> ./
-# RUN <install dependencies>
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-COPY . .
-# RUN <build command>
-
-# --- Runtime stage: only what the app needs to run ---
-FROM <runtime-image>:<tag>
+FROM docker.io/oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
 
 WORKDIR /app
 
-# COPY --from=builder /build/<output> .
+ENV NODE_ENV=production \
+    AD_7_PORT=3124 \
+    AD_7_PUBLIC_DIR=/data
 
-# Run as an unprivileged user.
-# USER <user>
-CMD ["<command>"]
+COPY --from=builder /build/node_modules ./node_modules
+COPY package.json bunfig.toml tsconfig.json ./
+COPY src ./src
+
+RUN mkdir -p /data && chown bun:bun /data
+VOLUME /data
+
+USER bun
+EXPOSE 3124
+CMD ["bun", "src/server.ts"]

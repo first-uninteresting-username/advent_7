@@ -46,6 +46,7 @@
   languages.typescript.enable = true;
 
   env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [pkgs.stdenv.cc.cc.lib];
+  env.NODE_ENV = "development";
 
   scripts = {
     run-dev.exec = ''
