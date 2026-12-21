@@ -2,14 +2,9 @@
 
 ## Keep this file up to date
 
-This file started as a generic template. It does not yet describe this
-specific project.
+This file describes this project: an infinite canvas app on Bun (see
+"Repository context" and "Stack" below).
 
-- If the sections below are still generic (for example, there is no
-  "Repository context" section that names the real language, layout, and
-  checks), ask the user early in the session whether you should update this
-  file to suit the project. Propose concrete additions; do not rewrite it
-  without their approval.
 - When you learn something durable about the project (its layout, build and
   test commands, conventions, or generated files that should not be edited
   by hand), suggest adding it here.
@@ -54,6 +49,43 @@ or docstrings, never in executable code.
   context small.
 - `README.md` is a template with placeholder comments. Keep its "AI usage"
   section honest if you contribute substantial work.
+- The project is a public infinite canvas: anyone can place an image or text
+  note anywhere. The design spec is the "Infinite canvas spec" doc
+  (https://claude.ai/artifact/2hGP9nxqjZWr11DLJ7jVgB); follow it, and
+  suggest updating it when the code has to differ.
+- TypeScript on Bun, one process serving both frontend and API. `index.ts` is
+  a placeholder; the spec's server entry is `server.ts`. `bun.lock` is
+  committed.
+
+## Stack
+
+- **Server:** `Bun.serve()` with `routes` (no express or Hono). `Bun.file`
+  over `node:fs` readFile/writeFile, `Bun.$` over execa.
+- **Storage:** plain files under `$DATA_DIR`, no database. Each filename
+  encodes the item (`{x}_{y}_{w}_{h}_{timestamp}_{rand}.{ext}`).
+- **Images:** sharp (resize, EXIF strip, WebP re-encode).
+- **UI:** Preact + `@preact/signals`, with `jsxImportSource: "preact"` in
+  `tsconfig.json`. Not React.
+- **Styling:** Tailwind CSS v4 through `bun-plugin-tailwind` in
+  `bunfig.toml`, configured in CSS (no `tailwind.config.js`).
+- **Frontend bundling:** Bun HTML imports (`import index from
+"./index.html"`, served as a route), not vite. Use
+  `development: { hmr: true, console: true }` while developing.
+- **Deploy:** one container on Hack Club Orchard, one replica, volume at
+  `/data`.
+
+## Bun commands
+
+- Run: `bun <file>`, `bun --hot ./server.ts` for development (not `node`
+  or `ts-node`).
+- Install: `bun install`. Scripts: `bun run <script>`. Packages: `bunx`.
+- Test: `bun test` with `import { test, expect } from "bun:test"`.
+- Type check: `bun check` (not `tsc --noEmit`).
+- Build: the `bun build` CLI does not support the Tailwind plugin. Run
+  `bun server.ts` in production, or use a `build.ts` that calls
+  `Bun.build({ plugins: [tailwind], target: "bun" })`.
+- Bun loads `.env` automatically; do not add dotenv.
+- The Bun API docs are in `node_modules/bun-types/docs/**.mdx`.
 
 ## Working approach
 

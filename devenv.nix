@@ -1,11 +1,23 @@
-{pkgs, ...}: {
-  packages = [pkgs.git];
+{
+  pkgs,
+  config,
+  ...
+}: {
+  packages = with pkgs; [
+    git
+    vtsls
+    typescript-language-server
+    tailwindcss-language-server
+    vscode-langservers-extracted
+    superhtml
+    dockerfile-language-server
+    prettier
+  ];
 
   git-hooks.hooks = {
     check-added-large-files.enable = true;
     check-merge-conflicts.enable = true;
     detect-private-keys.enable = true;
-    # Patches need their exact whitespace: blank context lines are a single space.
     end-of-file-fixer = {
       enable = true;
       excludes = ["devenv.lock" "\\.patch$"];
@@ -14,8 +26,22 @@
       enable = true;
       excludes = ["\\.patch$"];
     };
-    check-json.enable = true;
+    check-json = {
+      enable = true;
+      excludes = ["tsconfig.json"];
+    };
     check-yaml.enable = true;
     alejandra.enable = true;
+    prettier.enable = true;
+    eslint.enable = true;
   };
+
+  languages.javascript = {
+    enable = true;
+    bun = {
+      enable = true;
+      install.enable = true;
+    };
+  };
+  languages.typescript.enable = true;
 }

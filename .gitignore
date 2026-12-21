@@ -14,3 +14,33 @@ designs/
 
 # Container secrets
 .env
+
+# Bun / Node
+node_modules/
+out/
+dist/
+*.tgz
+.bun/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Env (keep .env.example)
+.env.*
+!.env.example
+
+# Coverage / caches
+coverage/
+*.lcov
+.cache/
+*.tsbuildinfo
+.eslintcache
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
