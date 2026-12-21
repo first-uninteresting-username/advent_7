@@ -114,7 +114,7 @@ index 0000000..8bdaf40
 +            --cache-to=${{ steps.tags.outputs.cache }}
 +
 +      - name: Push
-+        uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
++        uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3.0.1
 +        with:
 +          image: ${{ steps.build.outputs.image }}
 +          tags: ${{ steps.build.outputs.tags }}
