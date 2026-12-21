@@ -1,6 +1,7 @@
 import index from "./index.html";
 import { DATA_DIR } from "./env";
-import { ValidatePath, type ItemRequest } from "./types";
+import sharp from "sharp";
+import { ValidatePath, type ItemResponse } from "./types";
 
 Bun.serve({
   routes: {
@@ -16,10 +17,45 @@ Bun.serve({
         ? new Response(file)
         : new Response("Not found", { status: 404 });
     },
-    "/v1/item": async (req: ItemRequest) => {
-      if (ValidatePath(req.path) === null) {
-        return new Response("Item can't exist", { status: 404 });
-      }
+    "/v1/item": {
+      POST: async (req) => {
+        const form = await req.formData();
+        const path = form.get("path") as string;
+        const item = ValidatePath(path);
+        if (item === null) {
+          return new Response("Item can't exist", { status: 404 });
+        }
+        switch (item.type) {
+          case "text": {
+            const text = form.get("content") as string;
+            await Bun.write(
+              `${DATA_DIR}/${path.slice("/public/".length)}`,
+              text,
+            );
+            return Response.json({
+              ...item,
+              path,
+              text,
+            } satisfies ItemResponse);
+          }
+          case "image": {
+            const file = form.get("content") as File;
+            const webp = await sharp(await file.arrayBuffer())
+              .autoOrient()
+              .webp()
+              .toBuffer();
+            await Bun.write(
+              `${DATA_DIR}/${path.slice("/public/".length)}`,
+              webp,
+            );
+            return Response.json({
+              ...item,
+              path,
+              type: "image",
+            } satisfies ItemResponse);
+          }
+        }
+      },
     },
   },
   development: { hmr: true, console: true },
