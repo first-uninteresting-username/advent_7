@@ -1,7 +1,8 @@
 import index from "./index.html";
 import { DATA_DIR } from "./env";
 import sharp from "sharp";
-import { ValidatePath, type ItemResponse } from "./types";
+import { ValidatePath, type ItemResponse, type Load } from "./types";
+import { readdir } from "node:fs/promises";
 
 Bun.serve({
   routes: {
@@ -55,6 +56,28 @@ Bun.serve({
             } satisfies ItemResponse);
           }
         }
+      },
+    },
+    "/v1/load": {
+      GET: async () => {
+        const names = await readdir(DATA_DIR);
+        const load: Load = { items: [] };
+        for (const name of names) {
+          const path = `/public/${name}`;
+          const item = ValidatePath(path);
+          if (item === null) continue;
+          switch (item.type) {
+            case "image":
+              load.items.push({ ...item, path, type: "image" });
+              break;
+            case "text": {
+              const text = await Bun.file(`${DATA_DIR}/${name}`).text();
+              load.items.push({ ...item, path, type: "text", text });
+              break;
+            }
+          }
+        }
+        return Response.json(load);
       },
     },
   },

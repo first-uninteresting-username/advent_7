@@ -45,6 +45,8 @@
   };
   languages.typescript.enable = true;
 
+  env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [pkgs.stdenv.cc.cc.lib];
+
   scripts = {
     run-dev.exec = ''
       export AD_7_PORT=3124
