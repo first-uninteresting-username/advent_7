@@ -1,0 +1,28 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  // To let Renovate automerge its own PRs, add e.g.:
+  //   packageRules: [
+  //     {
+  //       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+  //       automerge: true,
+  //     },
+  //   ],
+  extends: [
+    'config:recommended',
+    'helpers:pinGitHubActionDigests',
+    'docker:pinDigests',
+  ],
+  // Keep the GitHub Actions inside patches/*.patch pinned and up to date.
+  // Only the digest and version comment change, so hunk line counts stay valid.
+  customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^patches/.+\\.patch$/'],
+      matchStrings: [
+        '\\+\\s*(?:-\\s+)?uses:\\s+(?<depName>[\\w.-]+/[\\w.-]+)@(?<currentDigest>[a-f0-9]{40})\\s+#\\s+(?<currentValue>v?\\d[\\w.-]*)',
+      ],
+      datasourceTemplate: 'github-tags',
+      depTypeTemplate: 'action',
+    },
+  ],
+}
