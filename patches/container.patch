@@ -98,7 +98,7 @@ index 0000000..8bdaf40
 +
 +      - name: Build
 +        id: build
-+        uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3
++        uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3.2.0
 +        with:
 +          image: ${{ steps.lowercase.outputs.repo }}
 +          tags: latest ${{ steps.tags.outputs.date }} ${{ steps.tags.outputs.sha }}
