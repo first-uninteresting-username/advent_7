@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { Sidebar, type SidebarAction } from "./components/Sidebar.tsx";
+import { Background } from "./components/Background.tsx";
 
 const sidebarActions: SidebarAction[] = [
   { label: "Text", shortcut: "T", run: () => console.log("add text") },
@@ -7,7 +8,12 @@ const sidebarActions: SidebarAction[] = [
 ];
 
 function App() {
-  return <Sidebar actions={sidebarActions} />;
+  return (
+    <>
+      <Background />
+      <Sidebar actions={sidebarActions} />
+    </>
+  );
 }
 
 const root = document.getElementById("app");
