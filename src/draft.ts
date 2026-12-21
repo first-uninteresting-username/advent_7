@@ -1,4 +1,5 @@
 import { signal } from "@preact/signals";
+import { screenToWorld } from "./camera";
 
 type DraftBase = { x: number; y: number; pinned: boolean };
 type ImageDraft = DraftBase & {
@@ -16,6 +17,35 @@ export const mouse = signal({ x: 0, y: 0 });
 
 window.addEventListener("pointermove", (e) => {
   mouse.value = { x: e.clientX, y: e.clientY };
+});
+
+export async function publishDraft(
+  screenX: number,
+  screenY: number,
+  w: number,
+  h: number,
+) {
+  const current = draft.value;
+  if (!current) return;
+  const position = screenToWorld(screenX, screenY);
+  const rand = Math.random().toString(36).slice(2).padEnd(6, "0").slice(0, 6);
+  const ext = current.type === "text" ? "txt" : "webp";
+  const path = `/public/${Math.round(position.x)}_${Math.round(position.y)}_${Math.round(w)}_${Math.round(h)}_${Date.now()}_${rand}.${ext}`;
+
+  const form = new FormData();
+  form.append("path", path);
+  form.append(
+    "content",
+    current.type === "text" ? current.text : current.content,
+  );
+
+  const res = await fetch("/v1/item", { method: "POST", body: form });
+  if (!res.ok) throw new Error(`Publishing failed: ${res.status}`);
+  draft.value = null;
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") draft.value = null;
 });
 
 export function startTextDraft() {
