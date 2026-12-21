@@ -2,7 +2,7 @@
 
 My project for day 7 of Hack Club Advent.
 
-We were supposed to
+We were supposed to create a websites for others to leave messages on.
 
 ## License
 

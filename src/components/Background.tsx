@@ -1,4 +1,4 @@
-import type { TargetedWheelEvent } from "preact";
+import type { ComponentChildren } from "preact";
 import { camera } from "../camera";
 import { useRef } from "preact/hooks";
 
@@ -6,7 +6,7 @@ type Pos = { x: number; y: number };
 
 type InitialPos = { x: number; y: number; cam_x: number; cam_y: number };
 
-export function Background() {
+export function Background({ children }: { children?: ComponentChildren }) {
   const zoom = camera.value.zoom;
   const gridSize = 16 * zoom;
   const pos: Pos = { x: -camera.value.x * zoom, y: -camera.value.y * zoom };
@@ -64,6 +64,8 @@ export function Background() {
       onPointerMove={handleMove}
       onPointerDown={handleClick}
       onWheel={handleWheel}
-    />
+    >
+      {children}
+    </div>
   );
 }
