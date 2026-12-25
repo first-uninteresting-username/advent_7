@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/first-uninteresting-username/advent_7:latest
+    image: ghcr.io/first-uninteresting-username/advent_7:latest@sha256:38916ee1411e4f0c053836aa49ac5c8316c3041f098b9172e3cea3802c6e8f1f
     env_file: .env
     environment:
       AD_7_PORT: "3124"
